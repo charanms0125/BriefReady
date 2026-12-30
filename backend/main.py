@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import List
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, Request, status
+from fastapi import APIRouter, FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -124,7 +124,10 @@ async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSON
     )
 
 
-@app.get("/", tags=["Meta"])
+api_router = APIRouter()
+
+
+@api_router.get("/", tags=["Meta"])
 async def root() -> dict:
     """Basic API metadata endpoint."""
     return {
@@ -141,13 +144,13 @@ async def root() -> dict:
     }
 
 
-@app.get("/health", response_model=HealthResponse, tags=["Meta"])
+@api_router.get("/health", response_model=HealthResponse, tags=["Meta"])
 async def health() -> HealthResponse:
     """Lightweight backend liveness endpoint; never depends on Gemini API availability."""
     return HealthResponse(status="ok")
 
 
-@app.get("/health/ai", response_model=AIHealthResponse, tags=["Meta"])
+@api_router.get("/health/ai", response_model=AIHealthResponse, tags=["Meta"])
 async def health_ai(verify: bool = False) -> AIHealthResponse:
     """Report Gemini AI configuration/readiness separately from backend liveness.
 
@@ -157,8 +160,13 @@ async def health_ai(verify: bool = False) -> AIHealthResponse:
     return await check_ai_readiness(verify=verify)
 
 
-@app.post("/analyze", response_model=AnalysisResponse, tags=["Analysis"])
+@api_router.post("/analyze", response_model=AnalysisResponse, tags=["Analysis"])
 async def analyze(payload: AnalyzeRequest) -> AnalysisResponse:
     """Analyze a client request and return a validated, evidence-backed clarification report."""
     # Pass payload.request_text verbatim so original wording is never mutated.
     return await analyze_request(original_request=payload.request_text)
+
+
+# Mount at both root (local dev / Render) and /api (Vercel Services single-domain routing).
+app.include_router(api_router)
+app.include_router(api_router, prefix="/api")

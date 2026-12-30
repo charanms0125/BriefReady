@@ -265,6 +265,14 @@ def test_cors_allows_alternate_dev_port() -> None:
     assert res.headers.get("access-control-allow-origin") == "http://localhost:5174"
 
 
+def test_api_prefix_routes_match_root_routes() -> None:
+    # Vercel Services forwards /api/* directly to FastAPI; verify dual-mounted routes.
+    assert client.get("/api/health").status_code == 200
+    assert client.get("/api/health").json() == {"status": "ok"}
+    assert client.get("/api/health/ai").status_code == 200
+    assert client.post("/api/analyze", json={"request_text": "short"}).status_code == 422
+
+
 @pytest.mark.parametrize("bad_input", ["", "   ", "\n\t  ", "too short", "123456789"])
 def test_input_validation_rejects_empty_and_short(bad_input: str) -> None:
     res = client.post("/analyze", json={"request_text": bad_input})
