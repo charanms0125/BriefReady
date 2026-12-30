@@ -108,22 +108,23 @@ Interactive Split-View UI (Editable Brief + Fixed Evidence Panel + MD/TXT/PDF Ex
       <li>Added an independent Python verification layer so AI confidence never overrides quotation evidence, negation rules, or conflict detection.</li>
       <li>Built side-by-side interactive source-span highlighting against the unaltered original request.</li>
       <li>Added explicit <code>USER EDITED</code> provenance tracking across brief sections, requirements, clarification questions, and deliverables.</li>
-      <li>Prepared production deployment configs for Render (backend) and Vercel (frontend), plus automated tests and error recovery UX.</li>
+      <li>Deployed both frontend and FastAPI backend together on Vercel (Vercel Services, single URL under <code>/</code> and <code>/api</code>) alongside a ready Render blueprint (<code>backend/render.yaml</code>), automated tests, and error recovery UX.</li>
     </ul>
 
     <h2>6. Verification &amp; Limitations</h2>
     <p>See <code>docs/TEST_REPORT.md</code> for the exact executed <code>pytest</code> suite results, frontend build output, and local API integration probe results.</p>
     <ul>
-      <li><strong>No unmeasured claims:</strong> This report does not claim accuracy percentages, user-study outcomes, or live production URLs that have not been measured or deployed.</li>
-      <li><strong>Live Gemini API execution:</strong> Requires configuring a valid <code>GEMINI_API_KEY</code> in <code>backend/.env</code> (or Render environment variables).</li>
+      <li><strong>No unmeasured claims:</strong> This report does not claim unmeasured accuracy percentages or user-study outcomes.</li>
+      <li><strong>Live verification (2026-12-30):</strong> <code>https://briefready-murex-tau.vercel.app/</code> verified live for <code>GET /</code> (<code>200</code>), <code>GET /api/health</code> (<code>200</code>), <code>GET /api/health/ai?verify=true</code> (<code>200</code>, <code>verified: true</code>), and <code>POST /api/analyze</code> (<code>200</code> in <code>13.09 s</code>).</li>
+      <li><strong>Local execution:</strong> Requires configuring a valid <code>GEMINI_API_KEY</code> in <code>backend/.env</code> (never committed).</li>
       <li><strong>Session-only edits:</strong> Brief edits live in React state for the active session and reset on refresh.</li>
     </ul>
 
-    <h2>7. Submission Links (Populate After Deployment)</h2>
+    <h2>7. Submission Links</h2>
     <ul>
-      <li><strong>Live Web App (Vercel):</strong> Pending deployment</li>
-      <li><strong>Backend API (Render):</strong> Pending deployment</li>
-      <li><strong>GitHub Repository:</strong> Pending push</li>
+      <li><strong>Live Web App (Vercel — Frontend + FastAPI API):</strong> <a href="https://briefready-murex-tau.vercel.app/">https://briefready-murex-tau.vercel.app/</a></li>
+      <li><strong>Live API Health Endpoint:</strong> <a href="https://briefready-murex-tau.vercel.app/api/health">https://briefready-murex-tau.vercel.app/api/health</a></li>
+      <li><strong>GitHub Repository:</strong> <a href="https://github.com/charanms0125/BriefReady">https://github.com/charanms0125/BriefReady</a></li>
     </ul>
   </body>
 </html>

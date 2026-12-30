@@ -7,12 +7,12 @@
 
 ---
 
-## 1. Submission Links (To Be Filled After Publishing)
+## 1. Submission Links
 
-- **Working Application Link (Vercel):** *Not deployed yet — deploy `frontend/` following README Section 12 and paste verified URL here.*
-- **Backend API Link (Render):** *Not deployed yet — deploy `backend/` following README Section 12 and paste verified URL here.*
-- **GitHub Repository Link:** *Not pushed yet — push repository following README Section 12 and paste verified URL here.*
-- **Updated Project Report PDF:** Export the formatted report (`docs/PROJECT_REPORT.html` via Print → Save as PDF) or attach alongside this summary.
+- **Working Application Link (Vercel — Frontend + FastAPI Backend):** https://briefready-murex-tau.vercel.app/
+- **Backend API Base (same Vercel deployment):** https://briefready-murex-tau.vercel.app/api (`/api/health`, `/api/health/ai`, `/api/analyze`)
+- **GitHub Repository Link:** https://github.com/charanms0125/BriefReady
+- **Updated Project Report PDF:** Open `docs/PROJECT_REPORT.html` in a browser and click **Print / Save as PDF**.
 
 ---
 
@@ -70,5 +70,6 @@
 
 ## 6. Note on Live Gemini API Testing & Metrics
 
-- No unmeasured accuracy percentages, fabricated user study figures, or unverified live deployment URLs are claimed in this submission.
-- Live Gemini API execution requires placing a valid `GEMINI_API_KEY` in `backend/.env` (or Render environment variables).
+- Live production deployment verified on `https://briefready-murex-tau.vercel.app/` (2026-12-30): `GET /` (`200`), `GET /api/health` (`200 {"status": "ok"}`), `GET /api/health/ai?verify=true` (`200`, `verified: true`, model `gemini-3-flash-preview`), and `POST /api/analyze` (`200` in `13.09 s` on the bakery request).
+- No unmeasured accuracy percentages or fabricated user study figures are claimed in this submission.
+- For local runs, configure `GEMINI_API_KEY` in `backend/.env` (never committed to GitHub).

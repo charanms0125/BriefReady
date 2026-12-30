@@ -13,7 +13,7 @@
 backend\.venv\Scripts\python.exe -m pytest backend\tests\test_backend.py -v
 ```
 
-**Actual result:** `38 passed, 2 warnings in 6.76s` (exit code `0`).
+**Actual result:** `39 passed, 2 warnings in 6.53s` (exit code `0`).
 
 *(Both warnings originate from upstream `fastapi` / `starlette` deprecation notices inside the packages, not from BriefReady application code.)*
 
@@ -47,6 +47,7 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests\test_backend.py -v
 | 24 | `/health` independent of Gemini (`{"status": "ok"}`) & `/health/ai` readiness (no secret leak) | `test_health_independent_of_gemini_and_ai_readiness_endpoint` | PASSED |
 | 25 | `/health/ai?verify=true` metadata check success & `400` invalid key handling | `test_health_ai_verify_metadata_error_and_success` | PASSED |
 | 26 | CORS allows alternate local dev port (`http://localhost:5174`) | `test_cors_allows_alternate_dev_port` | PASSED |
+| 27 | Dual-mounted `/api/*` routes match root routes for Vercel Services | `test_api_prefix_routes_match_root_routes` | PASSED |
 
 ---
 
@@ -87,10 +88,21 @@ Started `uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8015`, probe
 
 ---
 
-## 4. Not Verified Here
+## 4. Live Vercel Production Verification (`https://briefready-murex-tau.vercel.app/`)
 
-- **Interactive browser tab-by-tab click-through:** An earlier automated browser check lost perception after a host server restart and was stopped cleanly (`BLOCKED / BROWSER_PERCEPTION_UNAVAILABLE`). Perform a quick manual click-through in your browser after starting both servers.
-- **Cloud deployments (GitHub / Render / Vercel):** Deployment configs are prepared, but no deployment has been executed or claimed.
+Verified live on `2026-12-30` after deploying commit `c9e7afa` with `GEMINI_API_KEY` configured in Vercel Environment Variables:
+
+| Check | Status | Actual Result |
+| --- | --- | --- |
+| `GET /` | `200` | Frontend served cleanly |
+| `GET /api/health` | `200` | `{'status': 'ok'}` |
+| `GET /api/health/ai` | `200` | `status: 'configured'`, `configured: True` (no key leaked) |
+| `GET /api/health/ai?verify=true` | `200` | `verified: True` (`gemini-3-flash-preview` reachable and ready) |
+| `POST /api/analyze` (bakery request) | `200` (`13.09 s`) | Confirmed: `3` (`website for my bakery`, `menu page`, `enquiry form`); Unclear: `4` (`modern`, `simple`, `user-friendly`, `ASAP`); Missing: `4` (`Menu Content`, `Enquiry Form Fields`, `Visual Assets`, `Hosting and Domain`); Deliverables: `3`; Questions: `8` (`P1: 1`, `P2: 6`, `P3: 1`); Rejected: `0`; API key absent |
+
+## 5. Not Verified Here
+
+- **Interactive browser click-through of the live Vercel UI:** Performed API-level end-to-end verification above; click through the tabs in your browser on https://briefready-murex-tau.vercel.app/ to confirm visual rendering.
 
 ---
 
