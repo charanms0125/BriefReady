@@ -19,6 +19,22 @@ function resolveApiConfig() {
   }
 
   const normalized = rawEnv.replace(/\/+$/, '');
+  // Support same-origin relative API paths (e.g., "/api" when deployed via Vercel Services).
+  if (normalized.startsWith('/')) {
+    if (normalized.startsWith('//')) {
+      return {
+        baseUrl: normalized,
+        configError: `VITE_API_BASE_URL ("${rawEnv}") cannot be a protocol-relative URL.`,
+        errorCode: 'INVALID_API_URL',
+      };
+    }
+    return {
+      baseUrl: normalized,
+      configError: null,
+      errorCode: null,
+    };
+  }
+
   let parsed;
   try {
     parsed = new URL(normalized);
